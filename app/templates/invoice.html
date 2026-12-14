@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice {{ invoice['number'] }}</title>
+<style>
+  :root { --ink:#14202b; --muted:#5b6b7c; --line:#e3e9ee; --brand:#1f3b57; }
+  body { margin:0; font-family:system-ui,sans-serif; background:#f6f8fa; color:var(--ink); }
+  header { background:var(--brand); color:#fff; padding:14px 24px; display:flex; gap:14px; align-items:center; }
+  header a { color:#fff; text-decoration:none; }
+  header form { margin-left:auto; display:flex; gap:8px; }
+  header button { background:#fff; color:var(--brand); border:0; padding:8px 12px; border-radius:6px; cursor:pointer; }
+  main { max-width:820px; margin:0 auto; padding:22px; }
+  .sheet { background:#fff; border:1px solid var(--line); border-radius:8px; padding:34px; }
+  .top { display:flex; justify-content:space-between; gap:20px; }
+  h1 { margin:0 0 4px; font-size:24px; color:var(--brand); }
+  table { width:100%; border-collapse:collapse; margin-top:26px; font-size:14px; }
+  th { text-align:left; background:var(--brand); color:#fff; padding:9px; font-size:12px; letter-spacing:.04em; }
+  td { padding:9px; border-bottom:1px solid var(--line); }
+  .right { text-align:right; }
+  .totals { margin-top:18px; margin-left:auto; width:280px; font-size:14px; }
+  .totals div { display:flex; justify-content:space-between; padding:6px 0; }
+  .totals .grand { border-top:1px solid var(--brand); font-weight:700; }
+  .muted { color:var(--muted); font-size:13px; }
+</style></head>
+<body>
+<header>
+  <a href="/">&larr; Invoices</a>
+  <span>{{ invoice['number'] }}</span>
+  <form method="post" action="/invoices/{{ invoice['id'] }}/status">
+    <input type="hidden" name="status" value="{{ 'unpaid' if invoice['status'] == 'paid' else 'paid' }}">
+    <button type="submit">{{ 'Mark unpaid' if invoice['status'] == 'paid' else 'Mark paid' }}</button>
+  </form>
+  <a href="/invoices/{{ invoice['id'] }}.pdf" style="background:#fff;color:#1f3b57;padding:8px 12px;border-radius:6px">Download PDF</a>
+</header>
+<main>
+<div class="sheet">
+  <div class="top">
+    <div>
+      <h1>{{ business.BUSINESS_NAME }}</h1>
+      <p class="muted">{{ business.BUSINESS_DETAILS }}</p>
+    </div>
+    <div class="right">
+      <h2 style="margin:0">Invoice {{ invoice['number'] }}</h2>
+      <p class="muted">Issued {{ invoice['issued_on'] }}<br>Due {{ invoice['due_on'] }}<br>Status: {{ invoice['status'] }}</p>
+    </div>
+  </div>
+  <p><strong>Bill to</strong><br>{{ invoice['client_name'] }}
+    {% if invoice['client_email'] %}<br>{{ invoice['client_email'] }}{% endif %}
+    {% if invoice['client_address'] %}<br>{{ invoice['client_address'] }}{% endif %}</p>
+  <table>
+    <thead><tr><th>Description</th><th class="right">Qty</th><th class="right">Unit price</th><th class="right">Line total</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item['description'] }}</td>
+        <td class="right">{{ item['quantity'] }}</td>
+        <td class="right">EGP {{ "%.2f"|format(item['unit_price_cents'] / 100) }}</td>
+        <td class="right">EGP {{ "%.2f"|format(item['quantity'] * item['unit_price_cents'] / 100) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="totals">
+    <div><span>Subtotal</span><span>EGP {{ "%.2f"|format(invoice['subtotal_cents'] / 100) }}</span></div>
+    <div><span>VAT ({{ "%.0f"|format(invoice['vat_rate_bp'] / 100) }}%)</span><span>EGP {{ "%.2f"|format(invoice['vat_cents'] / 100) }}</span></div>
+    <div class="grand"><span>Total</span><span>EGP {{ "%.2f"|format(invoice['total_cents'] / 100) }}</span></div>
+  </div>
+  {% if invoice['notes'] %}<p class="muted"><strong>Notes:</strong> {{ invoice['notes'] }}</p>{% endif %}
+</div>
+</main>
+</body></html>

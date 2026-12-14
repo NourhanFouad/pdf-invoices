@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoices</title>
+<style>
+  :root { --ink:#14202b; --muted:#5b6b7c; --line:#e3e9ee; --brand:#1f3b57; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#f6f8fa; color:var(--ink); }
+  header { background:var(--brand); color:#fff; padding:16px 24px; display:flex; align-items:center; gap:16px; }
+  header a { color:#fff; text-decoration:none; }
+  header .spacer { margin-left:auto; }
+  main { max-width:900px; margin:0 auto; padding:22px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th,td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .badge { padding:2px 8px; border-radius:10px; font-size:12px; background:#eef2f5; }
+  .badge.paid { background:#e7f6ec; color:#1b6b3a; } .badge.void { background:#fdecea; color:#a12a1f; }
+  .flash { padding:10px 12px; border-radius:6px; margin-bottom:12px; background:#e7f6ec; }
+  .button { background:var(--brand); color:#fff; padding:9px 14px; border-radius:6px; text-decoration:none; font-size:14px; }
+  .muted { color:var(--muted); font-size:13px; }
+</style></head>
+<body>
+<header><strong>Invoices</strong><a class="spacer button" style="background:#2c5c82" href="/invoices/new">New invoice</a></header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}<p class="flash">{{ message }}</p>{% endfor %}
+  <div class="card">
+    <p class="muted">Outstanding: <strong>EGP {{ "%.2f"|format(outstanding / 100) }}</strong></p>
+    <table>
+      <thead><tr><th>Number</th><th>Client</th><th>Issued</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for invoice in invoices %}
+        <tr>
+          <td><a href="/invoices/{{ invoice['id'] }}">{{ invoice['number'] }}</a></td>
+          <td>{{ invoice['client_name'] }}</td>
+          <td>{{ invoice['issued_on'] }}</td>
+          <td>EGP {{ "%.2f"|format(invoice['total_cents'] / 100) }}</td>
+          <td><span class="badge {{ invoice['status'] }}">{{ invoice['status'] }}</span></td>
+          <td><a href="/invoices/{{ invoice['id'] }}.pdf">PDF</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">No invoices yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+</body></html>
